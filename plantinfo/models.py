@@ -10,6 +10,8 @@ class Product(models.Model):
     CATEGORY_CHOICES = [
         ('indoor', 'Indoor'),
         ('outdoor', 'Outdoor'),
+        ('garden', 'Garden'),
+        ('office', 'Office'),
         ('other', 'Other'),
     ]
 
@@ -67,7 +69,7 @@ class Order(models.Model):
     product = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, related_name='orders')
     quantity = models.PositiveIntegerField(default=1)
     unit_price = models.DecimalField(max_digits=12, decimal_places=2)
-    total_price = models.DecimalField(max_digits=14, decimal_places=2)
+    # total_price = models.DecimalField(max_digits=14, decimal_places=2)
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(default=timezone.now)
 

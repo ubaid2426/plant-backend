@@ -32,13 +32,18 @@ class FavoriteSerializer(serializers.ModelSerializer):
 class OrderSerializer(serializers.ModelSerializer):
     class Meta:
         model = Order
-        fields = ('id', 'buyer', 'product', 'quantity', 'unit_price', 'total_price', 'payment_status', 'created_at')
-        read_only_fields = ('buyer', 'unit_price', 'total_price', 'created_at')
+        fields = ('id', 'buyer', 'product', 'quantity', 'unit_price', 'payment_status', 'created_at')
+        read_only_fields = ('buyer', 'unit_price', 'created_at')
 
 class CreateOrderSerializer(serializers.ModelSerializer):
+    product = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all()
+    )
+
     class Meta:
         model = Order
         fields = ('product', 'quantity', 'payment_status')
+
 
 class NotificationSerializer(serializers.ModelSerializer):
     class Meta:

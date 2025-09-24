@@ -45,10 +45,10 @@ class User(AbstractBaseUser):
     )
     name = models.CharField(max_length=255)
     contact_number= models.CharField(null=True, max_length=25)
-    whatsapp_number= models.CharField(null=True, max_length=25)
-    # country= models.CharField(null=True, max_length=255)
-    nationality= models.CharField(null=True, max_length=255)
-    residense= models.CharField(null=True, max_length=255)
+    # whatsapp_number= models.CharField(null=True, max_length=25)
+    # # country= models.CharField(null=True, max_length=255)
+    # nationality= models.CharField(null=True, max_length=255)
+    # residense= models.CharField(null=True, max_length=255)
     is_active=models.BooleanField(default=True)
     is_admin=models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -57,7 +57,7 @@ class User(AbstractBaseUser):
     objects = UserManager()
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS=['name', 'is_admin', 'contact_number', 'whatsapp_number', 'nationality', 'residense']
+    REQUIRED_FIELDS=['name', 'is_admin', 'contact_number',]
 
     def __str__(self):
         return self.email

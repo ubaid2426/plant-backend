@@ -22,12 +22,12 @@ class FavoriteAdmin(admin.ModelAdmin):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ('id', 'buyer', 'product', 'quantity', 'total_price', 'payment_status', 'created_at')
+    list_display = ('id', 'buyer', 'product', 'quantity', 'payment_status', 'created_at')
     list_filter = ('payment_status',)
 
 @admin.register(BuyerHistory)
 class BuyerHistoryAdmin(admin.ModelAdmin):
-    list_display = ('id', 'order', 'buyer_name', 'product_name', 'amount', 'date')
+    list_display = ('id', 'order', 'buyer_name', 'product_name', 'amount', 'quantity', 'payment_status', 'date')
 
 @admin.register(Notification)
 class NotificationAdmin(admin.ModelAdmin):

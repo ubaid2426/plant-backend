@@ -4,7 +4,7 @@ from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from django.shortcuts import get_object_or_404
 from decimal import Decimal
-
+import json
 from .models import Product, ProductImage, Favorite, Order, BuyerHistory, Notification
 from .serializers import (
     ProductSerializer, ProductCreateSerializer, FavoriteSerializer,
@@ -65,7 +65,6 @@ class FavoriteViewSet(viewsets.ViewSet):
             return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 class OrderViewSet(viewsets.GenericViewSet):
-    permission_classes = [IsAuthenticated]
     queryset = Order.objects.all()
     serializer_class = OrderSerializer
 
@@ -80,28 +79,38 @@ class OrderViewSet(viewsets.GenericViewSet):
         return Response(serializer.data)
 
     @action(detail=False, methods=['post'])
-    def purchase(self, request):
-        """
-        Create an order (purchase). This will:
-         - create Order
-         - signals will create Notification and BuyerHistory
-        """
-        serializer = CreateOrderSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        product = serializer.validated_data['product']
-        quantity = serializer.validated_data.get('quantity', 1)
-        unit_price = product.price
-        total_price = Decimal(unit_price) * int(quantity)
-        order = Order.objects.create(
-            buyer=request.user,
-            product=product,
-            quantity=quantity,
-            unit_price=unit_price,
-            total_price=total_price,
-            payment_status=serializer.validated_data.get('payment_status', 'pending')
-        )
-        out = OrderSerializer(order)
-        return Response(out.data, status=status.HTTP_201_CREATED)
+    def purchase(self, request, *args, **kwargs):
+        try:
+            order_data = json.loads(request.data.get('order_data', '{}'))
+        except json.JSONDecodeError:
+            return Response({"detail": "Invalid JSON"}, status=status.HTTP_400_BAD_REQUEST)
+    
+        products = order_data.get('products', [])
+        payment_status = order_data.get('payment_status', 'pending')
+    
+        if not products:
+            return Response({"detail": "No products provided"}, status=status.HTTP_400_BAD_REQUEST)
+    
+        created_orders = []
+        for item in products:
+            product = get_object_or_404(Product, pk=item.get('id'))
+            quantity = int(item.get('quantity', 1))
+    
+            order = Order.objects.create(
+                buyer=request.user,
+                product=product,
+                quantity=quantity,
+                unit_price=product.price,
+                payment_status=payment_status
+            )
+            created_orders.append(order)
+    
+        return Response(OrderSerializer(created_orders, many=True).data, status=status.HTTP_201_CREATED)
+
+
+
+
+
 
 class NotificationViewSet(viewsets.ViewSet):
     permission_classes = [IsAuthenticated]
